@@ -408,9 +408,10 @@ class WebShellActivity : Activity() {
     }
 
     /**
-     * In picture-in-picture the window is only about 250 dp wide, and at that width the video page (Neko) switches to
-     * its layout for narrow phones, which leaves part of the window black. So there the WebView keeps a desktop
-     * width, at the window's proportions, and is drawn scaled down to fit. The page never sees the small size.
+     * In picture-in-picture the window is only about 250 dp wide. At that width the earlier video page (Neko) switched
+     * to its layout for narrow phones, which left part of the window black. So there the WebView keeps a desktop
+     * width, at the window's proportions, and is drawn scaled down to fit. The page never sees the small size. The
+     * current player's stream page has no narrow layout, so this may no longer be needed; it stays until checked.
      */
     private fun fitWebViewToWindow() {
         val width = root.width - root.paddingLeft - root.paddingRight

@@ -1,6 +1,6 @@
 # StreamISO for Android
 
-An Android app for [StreamISO](https://github.com/rubinhos/streamiso), a self-hosted library that lists your DVD
+An Android app for [StreamISO](https://github.com/getstreamiso/streamiso), a self-hosted library that lists your DVD
 images (`.iso`) and audio CD images (BIN/CUE) and plays them with the real VLC, menus included, over a WebRTC stream.
 
 The app is a thin native shell around the web interface your StreamISO server already provides. It adds what a
@@ -23,7 +23,7 @@ formal code review or security audit. Treat it as a home-lab tool and read the c
 
 ## Install
 
-1. On the phone, open the [Releases page](https://github.com/rubinhos/streamiso-android/releases) and download
+1. On the phone, open the [Releases page](https://github.com/getstreamiso/streamiso-android/releases) and download
    the latest `streamiso-<version>.apk`.
 2. Open the downloaded file. Android asks you to allow installs from this source: allow it for your browser, then
    go back and tap **Install**. Google Play Protect may warn you about an unknown developer, because the app is not
@@ -52,7 +52,7 @@ StreamISO has no login, so do not open its ports on your router. Use [Tailscale]
 VPN between your own devices, instead:
 
 1. Set up the server for Tailscale as the
-   [StreamISO README](https://github.com/rubinhos/streamiso#watching-from-another-network-tailscale) describes: Tailscale
+   [StreamISO README](https://github.com/getstreamiso/streamiso#watching-from-another-network-tailscale) describes: Tailscale
    on the server, and its Tailscale IP added to `SERVER_IP`.
 2. Install Tailscale on the phone from the Play Store and sign in with the same account.
 3. In the app, keep the home address (`192.168.0.10:8080`) as the first one, type the server's Tailscale address
@@ -87,7 +87,7 @@ Android 12 and newer enter it by themselves with the home gesture or button; And
 be turned off for the app in Android's settings (Apps > StreamISO > Picture-in-picture).
 
 The app loads nothing from other sites. Top-level pages must come from the saved address that answered. Frames and
-resources may come from any port of the same host, because the video stream (Neko) is served from another port.
+resources may come from any port of the same host, because the video stream (the player's page) is served from another port.
 Everything else is refused. Safe Browsing and WebView metrics are turned off so that the WebView does not contact
 Google. The app asks for no camera, microphone or storage permission.
 
@@ -126,7 +126,7 @@ and on the server, and that the second address is the server's Tailscale address
 
 **The catalog opens, but the player has no video.** WebRTC is not getting through. Check `SERVER_IP` and UDP ports
 52000-52100 on the server: see Troubleshooting in the
-[StreamISO README](https://github.com/rubinhos/streamiso#troubleshooting).
+[StreamISO README](https://github.com/getstreamiso/streamiso#troubleshooting).
 
 **Android says the app was not installed, or that it conflicts with an existing one.** The installed copy was signed
 with a different key, which happens if you installed a debug build. Uninstall it first.
