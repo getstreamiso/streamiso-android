@@ -27,7 +27,7 @@ data class ServerAddress(val scheme: String, val host: String, val port: Int) {
 
     /**
      * Frames and resources may come from any port of the same host, because the player page embeds
-     * the video stream (Neko) from another port. Anything on another host is refused.
+     * the video stream (the player's page) from another port. Anything on another host is refused.
      */
     fun allowsResource(url: String): Boolean {
         val uri = parseUri(url) ?: return false
