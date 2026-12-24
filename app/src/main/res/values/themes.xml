@@ -7,4 +7,9 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+
+    <!-- While the app starts: the logo, until the shell sets Theme.StreamIso (see values-v31 for Android 12+). -->
+    <style name="Theme.StreamIso.Launch">
+        <item name="android:windowBackground">@drawable/splash_window</item>
+    </style>
 </resources>

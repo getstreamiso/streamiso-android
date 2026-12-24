@@ -16,6 +16,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Insets
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
@@ -42,6 +43,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.window.OnBackInvokedDispatcher
+import android.widget.ImageView
 import android.widget.TextView
 import io.github.rubinhos.streamiso.R
 import io.github.rubinhos.streamiso.server.DiscKind
@@ -103,6 +105,8 @@ class WebShellActivity : Activity() {
     private val loadTimeout = Runnable { onLoadTimedOut() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The launch theme only shows the logo while the app starts (the system's splash screen on Android 12+).
+        setTheme(R.style.Theme_StreamIso)
         super.onCreate(savedInstanceState)
 
         // The first time, or after its server was removed: the servers screen, which searches the network.
@@ -124,6 +128,7 @@ class WebShellActivity : Activity() {
         loadingText = findViewById(R.id.loading_text)
         errorPanel = findViewById(R.id.error_panel)
         errorText = findViewById(R.id.error_text)
+        (findViewById<ImageView>(R.id.loading_logo).drawable as? Animatable)?.start()
 
         setUpWindow()
         setUpWebView()
