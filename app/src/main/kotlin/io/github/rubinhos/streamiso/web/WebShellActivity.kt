@@ -110,7 +110,7 @@ class WebShellActivity : Activity() {
         }
         servers = saved
         address = saved.candidates.first()
-        client = StreamIsoClient(address)
+        client = clientFor(address)
 
         setContentView(R.layout.activity_web_shell)
         root = findViewById(R.id.root)
@@ -303,7 +303,7 @@ class WebShellActivity : Activity() {
           var body = document.body;
           if (!hit || hit.id !== "player" || !handle || !body.classList.contains("started")) return;
           var open = body.classList.contains("ui-open");
-          fetch("/api/player/status").then(function (r) { return r.json(); }).then(function (st) {
+          fetch("${StreamIsoClient.SESSION}/status").then(function (r) { return r.json(); }).then(function (st) {
             if (!st || st.title === 0) return;
             if (body.classList.contains("ui-open") === open) handle.click();
           }).catch(function () {});
@@ -470,7 +470,7 @@ class WebShellActivity : Activity() {
     }
 
     /**
-     * Opens a page of the server (the path of [url]), first asking GET /healthz with a short timeout. Without
+     * Opens a page of the server (the path of [url]), first asking GET /api/info with a short timeout. Without
      * that, a server that is off (rather than refusing the connection) leaves the WebView waiting on a black
      * screen for a minute or more before it reports anything. With two saved addresses, the page comes from
      * the first one that answers (see [ServerList.candidates]).
@@ -505,8 +505,11 @@ class WebShellActivity : Activity() {
     private fun useAddress(reached: ServerAddress) {
         if (reached == address) return
         address = reached
-        client = StreamIsoClient(reached)
+        client = clientFor(reached)
     }
+
+    // The app's own calls carry the login the server's pages left in the WebView.
+    private fun clientFor(server: ServerAddress) = StreamIsoClient(server) { url -> CookieManager.getInstance().getCookie(url) }
 
     // "/player?x=1" from a URL of the server; the catalog for anything else.
     private fun pathOf(url: String): String {

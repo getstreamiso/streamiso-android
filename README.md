@@ -33,7 +33,12 @@ formal code review or security audit. Treat it as a home-lab tool and read the c
 ## Set the server address
 
 The first time you open the app, type the address of your server, for example `192.168.0.10:8080`, and tap
-**Connect**. The app checks it with `GET /healthz` and remembers it. If you leave out the port, it uses 8080.
+**Connect**. The app checks it with `GET /api/info` and remembers it. If you leave out the port, it uses 8080.
+
+Then log in on the server's own login page, as in a browser (with your password, or with your Jellyfin one when the
+server lets Jellyfin accounts in). The app keeps the login; the server lists the phone under your account's devices,
+where you can log it out. The app's own calls (stopping a disc with Back, the picture-in-picture buttons) carry the
+same login. It needs a StreamISO server with accounts.
 
 You can also type a **second address** for the same server, such as its Tailscale address, and choose which one to
 use: **Automatic** tries the first address and, if it does not answer within 3 seconds, the second one; or always the
@@ -48,7 +53,7 @@ The app then keeps using that address until you choose Automatic again on the ad
 
 ## Using it away from home (Tailscale)
 
-StreamISO has no login, so do not open its ports on your router. Use [Tailscale](https://tailscale.com), a private
+Even with its logins, StreamISO is meant for a home network: do not open its ports on your router. Use [Tailscale](https://tailscale.com), a private
 VPN between your own devices, instead:
 
 1. Set up the server for Tailscale as the
@@ -70,7 +75,7 @@ Tailscale IP in `SERVER_IP`.
 | Catalog | Follows the phone's rotation setting | Leaves the app |
 | Playing a DVD | Immersive full screen, locked in landscape, stays on; a tap shows the controls; picture-in-picture when you go home | Stops the disc and returns to the catalog |
 | Playing an audio CD | Locked in portrait, stays on | Stops the disc and returns to the catalog |
-| Connecting | "Connecting to ..." with a spinner, while the app checks `GET /healthz` (5 s at most, 8 s with a second address) | Leaves the app |
+| Connecting | "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most, 8 s with a second address) | Leaves the app |
 | Server unreachable | Error with **Try again** and **Change address**, after 5 s at most (20 s if a page hangs) | Leaves the app |
 
 In immersive mode the system bars are hidden: swipe from the edge of the screen to bring them back, and swipe again
@@ -99,7 +104,7 @@ because the address is whatever you type.
 
 **The risk:** nothing between the phone and the server is encrypted or authenticated. Anyone on the same network can
 see what you play, read the player password (it travels in a URL) and control playback. Someone able to intercept
-the traffic could also change the pages the app shows. StreamISO has no login either.
+the traffic could also change the pages the app shows, and take the login cookie with them.
 
 **So use it only on a local network you trust, or over a VPN such as Tailscale. Never expose the server to the
 internet.**

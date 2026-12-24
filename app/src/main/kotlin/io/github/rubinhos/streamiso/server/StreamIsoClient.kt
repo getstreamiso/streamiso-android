@@ -10,29 +10,53 @@ enum class Health { OK, NOT_STREAMISO, UNREACHABLE }
 
 enum class DiscKind { DVD, CD }
 
-/** From GET /api/player/status. [time] and [length] are seconds, null in a disc menu that has none. */
+/** From GET /api/info: what a StreamISO server says it is. [id] is the same at every address it is reached by. */
+data class ServerInfo(val id: String, val name: String, val version: String) {
+    companion object {
+        /** Null unless [json] is a StreamISO server's answer. */
+        fun parse(json: String): ServerInfo? = try {
+            val info = JSONObject(json)
+            if (info.optString("product") != "StreamISO") {
+                null
+            } else {
+                ServerInfo(info.optString("id"), info.optString("name").ifBlank { "StreamISO" }, info.optString("version"))
+            }
+        } catch (_: JSONException) {
+            null
+        }
+    }
+}
+
+/** From GET /api/sessions/main/status. [time] and [length] are seconds, null in a disc menu that has none. */
 data class PlaybackState(val playing: Boolean, val time: Int?, val length: Int?)
 
-/** The few calls the app makes by itself. All of them block, so call them off the main thread. */
-class StreamIsoClient(private val address: ServerAddress) {
+/**
+ * The few calls the app makes by itself. All of them block, so call them off the main thread.
+ *
+ * The app logs in the way its pages do: the server's own login page, in the WebView, leaves a session cookie.
+ * [cookie] gives it for a URL (CookieManager's), and every call sends it. The server takes a cookie from a
+ * caller that names no page origin, which the app's own calls do not.
+ */
+class StreamIsoClient(private val address: ServerAddress, private val cookie: (String) -> String? = { null }) {
 
     /** [timeoutMillis] is shorter when another address can be tried next. */
-    fun checkHealth(timeoutMillis: Int = TIMEOUT_MILLIS): Health = try {
-        val (status, body) = request("GET", "/healthz", timeoutMillis)
-        val ok = status == HttpURLConnection.HTTP_OK && JSONObject(body).optBoolean("ok")
-        if (ok) Health.OK else Health.NOT_STREAMISO
-    } catch (_: JSONException) {
-        Health.NOT_STREAMISO
+    fun checkHealth(timeoutMillis: Int = TIMEOUT_MILLIS): Health = info(timeoutMillis).second
+
+    /** What the server says it is, and whether it answered as StreamISO. */
+    fun info(timeoutMillis: Int = TIMEOUT_MILLIS): Pair<ServerInfo?, Health> = try {
+        val (status, body) = request("GET", "/api/info", timeoutMillis)
+        val info = if (status == HttpURLConnection.HTTP_OK) ServerInfo.parse(body) else null
+        info to if (info != null) Health.OK else Health.NOT_STREAMISO
     } catch (_: IOException) {
-        Health.UNREACHABLE
+        null to Health.UNREACHABLE
     }
 
     /** The kind of the disc that is open now, or null if nothing is open or the server did not answer. */
     fun currentDiscKind(): DiscKind? = try {
-        val (status, body) = request("GET", "/api/player")
-        val player = JSONObject(body)
+        val (status, body) = request("GET", SESSION)
+        val player = JSONObject(body).optJSONObject("player")
         when {
-            status != HttpURLConnection.HTTP_OK || player.isNull("id") -> null
+            status != HttpURLConnection.HTTP_OK || player == null || player.isNull("id") -> null
             player.optString("kind") == "cd" -> DiscKind.CD
             player.optString("kind") == "dvd" -> DiscKind.DVD
             else -> null
@@ -45,7 +69,7 @@ class StreamIsoClient(private val address: ServerAddress) {
 
     /** Whether the disc plays and where it is, or null if nothing is open or the server did not answer. */
     fun playbackState(): PlaybackState? = try {
-        val (status, body) = request("GET", "/api/player/status")
+        val (status, body) = request("GET", "$SESSION/status")
         val player = JSONObject(body)
         if (status != HttpURLConnection.HTTP_OK || player.optString("state") == "idle") {
             null
@@ -62,11 +86,11 @@ class StreamIsoClient(private val address: ServerAddress) {
         null
     }
 
-    /** One of the player's commands (see POST /api/player/cmd in StreamISO's docs/API.md). */
+    /** One of the player's commands (see POST /api/sessions/<id>/command in StreamISO's docs/API.md). */
     fun command(action: String, value: Int? = null): Boolean = try {
         val body = JSONObject().put("action", action)
         if (value != null) body.put("value", value)
-        request("POST", "/api/player/cmd", body = body.toString()).first == HttpURLConnection.HTTP_OK
+        request("POST", "$SESSION/command", body = body.toString()).first == HttpURLConnection.HTTP_OK
     } catch (_: IOException) {
         false
     }
@@ -81,7 +105,7 @@ class StreamIsoClient(private val address: ServerAddress) {
 
     /** Closes VLC on the server. Returns false if the server did not confirm it. */
     fun stop(): Boolean = try {
-        request("POST", "/api/stop").first == HttpURLConnection.HTTP_OK
+        request("POST", "$SESSION/stop", body = "{}").first == HttpURLConnection.HTTP_OK
     } catch (_: IOException) {
         false
     }
@@ -95,12 +119,14 @@ class StreamIsoClient(private val address: ServerAddress) {
         timeoutMillis: Int = TIMEOUT_MILLIS,
         body: String? = null,
     ): Pair<Int, String> {
-        val connection = URL(address.url(path)).openConnection() as HttpURLConnection
+        val url = address.url(path)
+        val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method
             connection.connectTimeout = timeoutMillis
             connection.readTimeout = timeoutMillis
             connection.instanceFollowRedirects = false
+            cookie(url)?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("Cookie", it) }
             if (body != null) {
                 connection.doOutput = true
                 connection.setRequestProperty("Content-Type", "application/json")
@@ -115,6 +141,9 @@ class StreamIsoClient(private val address: ServerAddress) {
     }
 
     companion object {
+        /** The session every page and app of a user shares (StreamISO's docs/API.md, "Sessions"). */
+        const val SESSION = "/api/sessions/main"
+
         /**
          * The first of the addresses to try that answers as StreamISO, with [Health.OK]. If none does, the last one
          * tried and what was wrong with it. Blocks, so call it off the main thread.
