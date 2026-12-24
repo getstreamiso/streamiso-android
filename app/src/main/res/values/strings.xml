@@ -2,7 +2,8 @@
 <resources>
     <string name="app_name">StreamISO</string>
 
-    <string name="setup_title">Connect to your StreamISO server</string>
+    <string name="setup_title">Add a server</string>
+    <string name="setup_edit_title">Change %1$s</string>
     <string name="setup_address_label">Server address</string>
     <string name="setup_address_hint">192.168.0.10:8080</string>
     <string name="setup_second_label">Second address (optional), such as the server\'s Tailscale address</string>
@@ -13,7 +14,7 @@
     <string name="setup_choice_second">Always the second address</string>
     <string name="setup_error_second_invalid">The second address does not look like a server address. Use the form 100.101.102.103:8080.</string>
     <string name="setup_connect">Connect</string>
-    <string name="setup_later_hint">To change the addresses later, tap Server at the top of the catalog, or long-press the catalog, which also switches to the other address.</string>
+    <string name="setup_later_hint">Switch server, at the top of the catalog, goes back to the servers. Long-pressing the catalog switches to the other address.</string>
     <string name="setup_error_invalid">That does not look like a server address. Use the form 192.168.0.10:8080.</string>
     <string name="setup_error_unreachable">Could not reach %1$s. Check the address, that the server is running, and that this phone is on the same network or connected to it through Tailscale.</string>
     <string name="setup_error_not_streamiso">%1$s answered, but it does not look like a StreamISO server.</string>
@@ -25,10 +26,31 @@
     <string name="shell_error_timeout">The page did not finish loading within %1$d seconds.</string>
     <string name="shell_loading">Connecting to %1$s…</string>
     <string name="retry">Try again</string>
-    <string name="change_address">Change address</string>
+    <string name="change_address">Switch server</string>
     <string name="use_address">Use %1$s</string>
 
     <string name="server_dialog_message">Connected to %1$s</string>
+
+    <string name="servers_title">Servers</string>
+    <string name="servers_none">No server yet. Pick one found on this network, or add one by its address.</string>
+    <string name="servers_current">%1$s (open)</string>
+    <string name="servers_checking">Checking…</string>
+    <string name="servers_online">Online, not logged in</string>
+    <string name="servers_online_user">Online, logged in as %1$s</string>
+    <string name="servers_no_answer">No answer</string>
+    <string name="servers_not_streamiso">Not a StreamISO server</string>
+    <string name="servers_edit">Edit</string>
+    <string name="servers_remove">Remove</string>
+    <string name="servers_remove_title">Remove %1$s?</string>
+    <string name="servers_remove_message">This phone logs out of it and forgets it. Its library stays on the server.</string>
+    <string name="servers_found_title">On this network</string>
+    <string name="servers_search_hint">Search the network to find the StreamISO servers on it.</string>
+    <string name="servers_searching">Searching…</string>
+    <string name="servers_found_hint">Tap one to add it.</string>
+    <string name="servers_found_known">The servers found are already in the list.</string>
+    <string name="servers_found_none">None found. A server on another network (or behind Tailscale) has to be added by its address.</string>
+    <string name="servers_add">Add a server</string>
+    <string name="servers_search">Search the network</string>
 
     <string name="pip_play">Play</string>
     <string name="pip_pause">Pause</string>

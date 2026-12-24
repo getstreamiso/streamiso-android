@@ -27,6 +27,9 @@ data class ServerInfo(val id: String, val name: String, val version: String) {
     }
 }
 
+/** Where [StreamIsoClient.reach] got: the address, how it answered, and what it said it is. */
+data class Reached(val address: ServerAddress, val health: Health, val info: ServerInfo?)
+
 /** From GET /api/sessions/main/status. [time] and [length] are seconds, null in a disc menu that has none. */
 data class PlaybackState(val playing: Boolean, val time: Int?, val length: Int?)
 
@@ -49,6 +52,24 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
         info to if (info != null) Health.OK else Health.NOT_STREAMISO
     } catch (_: IOException) {
         null to Health.UNREACHABLE
+    }
+
+    /** The name of the user logged in at this address, or null when nobody is (or the server did not answer). */
+    fun user(timeoutMillis: Int = TIMEOUT_MILLIS): String? = try {
+        val (status, body) = request("GET", "/api/me", timeoutMillis)
+        if (status == HttpURLConnection.HTTP_OK) JSONObject(body).optString("name").ifBlank { null } else null
+    } catch (_: JSONException) {
+        null
+    } catch (_: IOException) {
+        null
+    }
+
+    /** Ends the login at this address. False if the server did not answer. */
+    fun logout(timeoutMillis: Int = TIMEOUT_MILLIS): Boolean = try {
+        request("POST", "/api/auth/logout", timeoutMillis, body = "{}")
+        true
+    } catch (_: IOException) {
+        false
     }
 
     /** The kind of the disc that is open now, or null if nothing is open or the server did not answer. */
@@ -148,12 +169,12 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
          * The first of the addresses to try that answers as StreamISO, with [Health.OK]. If none does, the last one
          * tried and what was wrong with it. Blocks, so call it off the main thread.
          */
-        fun reach(servers: ServerList): Pair<ServerAddress, Health> {
+        fun reach(servers: ServerList, cookie: (String) -> String? = { null }): Reached {
             val list = servers.candidates
-            var result = list.last() to Health.UNREACHABLE
+            var result = Reached(list.last(), Health.UNREACHABLE, null)
             for ((i, address) in list.withIndex()) {
-                val health = StreamIsoClient(address).checkHealth(if (i < list.lastIndex) PROBE_MILLIS else TIMEOUT_MILLIS)
-                result = address to health
+                val (info, health) = StreamIsoClient(address, cookie).info(if (i < list.lastIndex) PROBE_MILLIS else TIMEOUT_MILLIS)
+                result = Reached(address, health, info)
                 if (health == Health.OK) break
             }
             return result

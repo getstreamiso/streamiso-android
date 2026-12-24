@@ -56,4 +56,6 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // Android's org.json is only a stub in unit tests: the real one, for the code that reads JSON.
+    testImplementation("org.json:json:20240303")
 }

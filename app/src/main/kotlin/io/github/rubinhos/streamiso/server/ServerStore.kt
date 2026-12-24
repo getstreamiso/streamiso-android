@@ -2,28 +2,25 @@ package io.github.rubinhos.streamiso.server
 
 import android.content.Context
 
-/** Remembers the server's addresses on this device. */
+/** Keeps the servers the app knows on this device. */
 class ServerStore(context: Context) {
 
-    private val prefs = context.getSharedPreferences("server", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences("servers", Context.MODE_PRIVATE)
 
-    fun load(): ServerList? {
-        val first = prefs.getString(KEY_BASE_URL, null)?.let(ServerAddress::parse) ?: return null
-        val second = prefs.getString(KEY_SECOND_URL, null)?.let(ServerAddress::parse)
-        return ServerList(first, second, ServerChoice.parse(prefs.getString(KEY_CHOICE, null)))
+    fun load(): ServerBook = ServerBook.parse(prefs.getString(KEY_BOOK, null))
+
+    fun save(book: ServerBook) {
+        prefs.edit().putString(KEY_BOOK, book.toJson()).apply()
     }
 
-    fun save(servers: ServerList) {
-        prefs.edit()
-            .putString(KEY_BASE_URL, servers.first.baseUrl)
-            .putString(KEY_SECOND_URL, servers.second?.baseUrl)
-            .putString(KEY_CHOICE, servers.choice.name)
-            .apply()
+    /** Changes the book as [change] says, saves it, and gives the new one. */
+    fun update(change: (ServerBook) -> ServerBook): ServerBook {
+        val book = change(load())
+        save(book)
+        return book
     }
 
     private companion object {
-        const val KEY_BASE_URL = "base_url"
-        const val KEY_SECOND_URL = "second_url"
-        const val KEY_CHOICE = "choice"
+        const val KEY_BOOK = "book"
     }
 }

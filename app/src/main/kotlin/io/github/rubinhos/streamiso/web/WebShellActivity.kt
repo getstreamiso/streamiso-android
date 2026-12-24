@@ -47,11 +47,12 @@ import io.github.rubinhos.streamiso.R
 import io.github.rubinhos.streamiso.server.DiscKind
 import io.github.rubinhos.streamiso.server.Health
 import io.github.rubinhos.streamiso.server.Route
+import io.github.rubinhos.streamiso.server.SavedServer
 import io.github.rubinhos.streamiso.server.ServerAddress
 import io.github.rubinhos.streamiso.server.ServerList
 import io.github.rubinhos.streamiso.server.ServerStore
 import io.github.rubinhos.streamiso.server.StreamIsoClient
-import io.github.rubinhos.streamiso.setup.ServerSetupActivity
+import io.github.rubinhos.streamiso.setup.ServersActivity
 import java.io.ByteArrayInputStream
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -67,6 +68,8 @@ class WebShellActivity : Activity() {
     private val background: ExecutorService = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    // The server the app shows (the last one opened), and its addresses.
+    private lateinit var server: SavedServer
     private lateinit var servers: ServerList
 
     // The saved address that answered last: pages come only from it.
@@ -102,14 +105,16 @@ class WebShellActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val saved = ServerStore(this).load()
+        // The first time, or after its server was removed: the servers screen, which searches the network.
+        val saved = ServerStore(this).load().current
         if (saved == null) {
-            startActivity(Intent(this, ServerSetupActivity::class.java))
+            startActivity(Intent(this, ServersActivity::class.java))
             finish()
             return
         }
-        servers = saved
-        address = saved.candidates.first()
+        server = saved
+        servers = saved.addresses
+        address = servers.candidates.first()
         client = clientFor(address)
 
         setContentView(R.layout.activity_web_shell)
@@ -466,7 +471,7 @@ class WebShellActivity : Activity() {
         findViewById<View>(R.id.retry_button).setOnClickListener {
             openPage(failedUrl ?: address.url("/"))
         }
-        findViewById<View>(R.id.change_address_button).setOnClickListener { openServerSetup() }
+        findViewById<View>(R.id.change_address_button).setOnClickListener { openServers() }
     }
 
     /**
@@ -484,10 +489,12 @@ class WebShellActivity : Activity() {
         loadingPanel.visibility = View.VISIBLE
         val list = servers
         background.execute {
-            val (reached, health) = StreamIsoClient.reach(list)
+            val (reached, health, info) = StreamIsoClient.reach(list)
             runOnUiThread {
                 if (isDestroyed || generation != loadGeneration) return@runOnUiThread
                 useAddress(reached)
+                // The server's name may have changed in its settings.
+                if (info != null && info.id == server.id && info.name != server.name) rename(info.name)
                 val target = reached.url(path)
                 when (health) {
                     Health.OK -> {
@@ -509,7 +516,12 @@ class WebShellActivity : Activity() {
     }
 
     // The app's own calls carry the login the server's pages left in the WebView.
-    private fun clientFor(server: ServerAddress) = StreamIsoClient(server) { url -> CookieManager.getInstance().getCookie(url) }
+    private fun clientFor(server: ServerAddress) = StreamIsoClient(server, Logins::cookie)
+
+    private fun rename(name: String) {
+        server = server.copy(name = name)
+        ServerStore(this).update { it.save(server) }
+    }
 
     // "/player?x=1" from a URL of the server; the catalog for anything else.
     private fun pathOf(url: String): String {
@@ -544,22 +556,23 @@ class WebShellActivity : Activity() {
         updatePictureInPicture()
     }
 
-    private fun openServerSetup() {
-        startActivity(Intent(this, ServerSetupActivity::class.java))
+    private fun openServers() {
+        startActivity(Intent(this, ServersActivity::class.java))
     }
 
     // With a second address, the dialog also switches to the other one, and keeps using it until the address
     // screen sets Automatic again.
     private fun showServerDialog() {
         val dialog = AlertDialog.Builder(this)
-            .setTitle(R.string.app_name)
+            .setTitle(server.name)
             .setMessage(getString(R.string.server_dialog_message, address.display))
-            .setPositiveButton(R.string.change_address) { _, _ -> openServerSetup() }
+            .setPositiveButton(R.string.change_address) { _, _ -> openServers() }
             .setNegativeButton(android.R.string.cancel, null)
         servers.other(address)?.let { other ->
             dialog.setNeutralButton(getString(R.string.use_address, other.display)) { _, _ ->
                 servers = servers.choosing(other)
-                ServerStore(this).save(servers)
+                server = server.copy(addresses = servers)
+                ServerStore(this).update { it.save(server) }
                 openPage(other.url("/"))
             }
         }
@@ -609,10 +622,10 @@ class WebShellActivity : Activity() {
 
     /** What the web pages may ask of the app, as `window.StreamIsoAndroid`. Called on a WebView thread. */
     private inner class AppBridge {
-        // The only thing it does is open the address screen, where the user decides.
+        // The only thing it does is open the servers screen, where the user decides.
         @JavascriptInterface
         fun changeServer() {
-            runOnUiThread { if (!isDestroyed) openServerSetup() }
+            runOnUiThread { if (!isDestroyed) openServers() }
         }
     }
 

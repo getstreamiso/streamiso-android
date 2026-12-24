@@ -12,6 +12,8 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import io.github.rubinhos.streamiso.R
 import io.github.rubinhos.streamiso.server.Health
+import io.github.rubinhos.streamiso.server.Reached
+import io.github.rubinhos.streamiso.server.SavedServer
 import io.github.rubinhos.streamiso.server.ServerAddress
 import io.github.rubinhos.streamiso.server.ServerChoice
 import io.github.rubinhos.streamiso.server.ServerList
@@ -22,8 +24,9 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Asks for the server's address (and optionally a second one, such as its Tailscale address) and which to use,
- * and checks them with GET /api/info before saving.
+ * The form for a server: its address (and optionally a second one, such as its Tailscale address) and which to use.
+ * It checks them with GET /api/info before saving, and saves the server under the id it gives. With
+ * [EXTRA_SERVER_ID] it changes that server; without, it adds one.
  */
 class ServerSetupActivity : Activity() {
 
@@ -36,6 +39,9 @@ class ServerSetupActivity : Activity() {
     private lateinit var connectButton: Button
     private lateinit var progress: ProgressBar
 
+    // The server being changed, or null for a new one.
+    private var editing: SavedServer? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_server_setup)
@@ -47,8 +53,11 @@ class ServerSetupActivity : Activity() {
         connectButton = findViewById(R.id.connect_button)
         progress = findViewById(R.id.progress)
 
+        editing = ServerStore(this).load().find(intent.getStringExtra(EXTRA_SERVER_ID))
+        findViewById<TextView>(R.id.setup_title).text =
+            editing?.let { getString(R.string.setup_edit_title, it.name) } ?: getString(R.string.setup_title)
         if (savedInstanceState == null) {
-            ServerStore(this).load()?.let { saved ->
+            editing?.addresses?.let { saved ->
                 addressInput.setText(saved.first.display)
                 secondInput.setText(saved.second?.display.orEmpty())
                 choiceGroup.check(
@@ -99,18 +108,22 @@ class ServerSetupActivity : Activity() {
         setBusy(true)
         errorText.visibility = View.GONE
         background.execute {
-            val (reached, health) = StreamIsoClient.reach(servers)
+            val reached = StreamIsoClient.reach(servers)
             runOnUiThread {
-                if (!isDestroyed) onChecked(servers, reached, health)
+                if (!isDestroyed) onChecked(servers, reached)
             }
         }
     }
 
-    private fun onChecked(servers: ServerList, reached: ServerAddress, health: Health) {
+    private fun onChecked(servers: ServerList, reached: Reached) {
         setBusy(false)
-        when (health) {
+        val info = reached.info
+        when (reached.health) {
             Health.OK -> {
-                ServerStore(this).save(servers)
+                if (info == null) return
+                // Saved under the id it gives: an address of a server already in the list joins that one.
+                val server = SavedServer(info.id, info.name, servers)
+                ServerStore(this).update { it.save(server, editing?.id).use(server.id) }
                 // Replaces everything: a shell that was open still points to the old address.
                 startActivity(
                     Intent(this, WebShellActivity::class.java)
@@ -118,7 +131,7 @@ class ServerSetupActivity : Activity() {
                 )
                 finish()
             }
-            Health.NOT_STREAMISO -> showError(getString(R.string.setup_error_not_streamiso, reached.display))
+            Health.NOT_STREAMISO -> showError(getString(R.string.setup_error_not_streamiso, reached.address.display))
             Health.UNREACHABLE -> showError(
                 getString(R.string.setup_error_unreachable, servers.candidates.joinToString(" / ") { it.display }),
             )
@@ -136,5 +149,10 @@ class ServerSetupActivity : Activity() {
         secondInput.isEnabled = !busy
         choiceGroup.isEnabled = !busy
         progress.visibility = if (busy) View.VISIBLE else View.INVISIBLE
+    }
+
+    companion object {
+        /** The id of the server to change. */
+        const val EXTRA_SERVER_ID = "server_id"
     }
 }

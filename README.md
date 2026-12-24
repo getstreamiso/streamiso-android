@@ -30,26 +30,32 @@ formal code review or security audit. Treat it as a home-lab tool and read the c
    on the Play Store.
 3. You can turn the permission off again afterwards. Installing a newer version the same way keeps your settings.
 
-## Set the server address
+## Servers
 
-The first time you open the app, type the address of your server, for example `192.168.0.10:8080`, and tap
-**Connect**. The app checks it with `GET /api/info` and remembers it. If you leave out the port, it uses 8080.
+The first time, the app opens on **Servers** and searches the phone's network: every StreamISO server there answers
+(by UDP, on port 7360). Tap one to add it and open it. **Search the network** looks again.
+
+A server the search does not find (on another network, behind Tailscale, or in a Docker setup that does not pass
+broadcasts on) is added by its address: **Add a server**, then type it, for example `192.168.0.10:8080`, and tap
+**Connect**. The app checks it with `GET /api/info`. If you leave out the port, it uses 8080.
 
 Then log in on the server's own login page, as in a browser (with your password, or with your Jellyfin one when the
 server lets Jellyfin accounts in). The app keeps the login; the server lists the phone under your account's devices,
 where you can log it out. The app's own calls (stopping a disc with Back, the picture-in-picture buttons) carry the
 same login. It needs a StreamISO server with accounts.
 
-You can also type a **second address** for the same server, such as its Tailscale address, and choose which one to
-use: **Automatic** tries the first address and, if it does not answer within 3 seconds, the second one; or always the
-first, or always the second.
+A server can have a **second address**, such as its Tailscale address, and you choose which one to use: **Automatic**
+tries the first address and, if it does not answer within 3 seconds, the second one; or always the first, or always
+the second. The app knows a server by the id it gives, so two addresses of one server stay one server, each logged in
+on its own.
 
-To change it later, tap **Server** at the top of the catalog (it needs a current StreamISO server; on older ones,
-**long-press an empty part of the catalog** and choose **Change address**). The error screen has a **Change address**
-button too.
+The app opens the last server by itself the next time. **Server** at the top of the catalog (or **Switch server** after
+a long press on an empty part of the catalog, or on the error screen) goes back to **Servers**, which lists each
+server with whether it answers and who is logged in there: tap one to open it, **Edit** to change its addresses, or
+**Remove** to log this phone out of it and forget it.
 
 With two addresses, **long-press the catalog** to switch to the other one: the dialog has a **Use <address>** button.
-The app then keeps using that address until you choose Automatic again on the address screen.
+The app then keeps using that address until you choose Automatic again in the server's **Edit**.
 
 ## Using it away from home (Tailscale)
 
@@ -60,7 +66,7 @@ VPN between your own devices, instead:
    [StreamISO README](https://github.com/getstreamiso/streamiso#watching-from-another-network-tailscale) describes: Tailscale
    on the server, and its Tailscale IP added to `SERVER_IP`.
 2. Install Tailscale on the phone from the Play Store and sign in with the same account.
-3. In the app, keep the home address (`192.168.0.10:8080`) as the first one, type the server's Tailscale address
+3. In the server's **Edit**, keep the home address (`192.168.0.10:8080`) as the first one, type the server's Tailscale address
    (`100.101.102.103:8080`) as the second one, and leave **Automatic** on.
 
 At home the app uses the home address. Away, with Tailscale on, the home address does not answer, so the app moves to
@@ -76,7 +82,7 @@ Tailscale IP in `SERVER_IP`.
 | Playing a DVD | Immersive full screen, locked in landscape, stays on; a tap shows the controls; picture-in-picture when you go home | Stops the disc and returns to the catalog |
 | Playing an audio CD | Locked in portrait, stays on | Stops the disc and returns to the catalog |
 | Connecting | "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most, 8 s with a second address) | Leaves the app |
-| Server unreachable | Error with **Try again** and **Change address**, after 5 s at most (20 s if a page hangs) | Leaves the app |
+| Server unreachable | Error with **Try again** and **Switch server**, after 5 s at most (20 s if a page hangs) | Leaves the app |
 
 In immersive mode the system bars are hidden: swipe from the edge of the screen to bring them back, and swipe again
 for the Back gesture.
