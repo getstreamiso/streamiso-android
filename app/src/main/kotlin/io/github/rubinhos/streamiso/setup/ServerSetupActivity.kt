@@ -23,7 +23,7 @@ import java.util.concurrent.Executors
 
 /**
  * Asks for the server's address (and optionally a second one, such as its Tailscale address) and which to use,
- * and checks them with GET /healthz before saving.
+ * and checks them with GET /api/info before saving.
  */
 class ServerSetupActivity : Activity() {
 
