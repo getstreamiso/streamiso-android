@@ -37,6 +37,10 @@
         </activity>
 
         <activity
+            android:name=".setup.ServersActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".setup.ServerSetupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
