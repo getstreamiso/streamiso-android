@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo with its waves lighting up one after the other, as on the web interface's splash. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/splash_logo">
+    <target android:name="wave1">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="700"
+                android:propertyName="strokeAlpha"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:startOffset="0"
+                android:valueFrom="0.2"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="wave2">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="700"
+                android:propertyName="strokeAlpha"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:startOffset="180"
+                android:valueFrom="0.2"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="wave3">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="700"
+                android:propertyName="strokeAlpha"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:startOffset="360"
+                android:valueFrom="0.2"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

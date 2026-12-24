@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Portuguese (Brazil), for a phone set to any Portuguese. The pages themselves come from the server, in its words. -->
+<resources>
+    <string name="setup_title">Adicionar um servidor</string>
+    <string name="setup_edit_title">Alterar %1$s</string>
+    <string name="setup_address_label">Endereço do servidor</string>
+    <string name="setup_second_label">Segundo endereço (opcional), como o endereço Tailscale do servidor</string>
+    <string name="setup_choice_label">Qual endereço usar</string>
+    <string name="setup_choice_auto">Automático: o primeiro, ou o segundo quando o primeiro não responde</string>
+    <string name="setup_choice_first">Sempre o primeiro endereço</string>
+    <string name="setup_choice_second">Sempre o segundo endereço</string>
+    <string name="setup_error_second_invalid">O segundo endereço não parece um endereço de servidor. Use a forma 100.101.102.103:8080.</string>
+    <string name="setup_connect">Conectar</string>
+    <string name="setup_later_hint">Trocar servidor, no alto do catálogo, volta aos servidores. Um toque longo no catálogo passa para o outro endereço.</string>
+    <string name="setup_error_invalid">Isso não parece um endereço de servidor. Use a forma 192.168.0.10:8080.</string>
+    <string name="setup_error_unreachable">Não foi possível acessar %1$s. Confira o endereço, se o servidor está ligado e se este celular está na mesma rede ou conectado a ela pelo Tailscale.</string>
+    <string name="setup_error_not_streamiso">%1$s respondeu, mas não parece um servidor StreamISO.</string>
+
+    <string name="shell_error_title">Não foi possível acessar o servidor</string>
+    <string name="shell_error_message">Não foi possível carregar o StreamISO de %1$s. O servidor pode estar desligado, ou o endereço pode estar errado.\n\n%2$s</string>
+    <string name="shell_error_no_answer">Sem resposta em 5 segundos.</string>
+    <string name="shell_error_not_streamiso">Respondeu, mas não parece um servidor StreamISO.</string>
+    <string name="shell_error_timeout">A página não terminou de carregar em %1$d segundos.</string>
+    <string name="shell_loading">Conectando a %1$s…</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="change_address">Trocar servidor</string>
+    <string name="use_address">Usar %1$s</string>
+
+    <string name="server_dialog_message">Conectado a %1$s</string>
+
+    <string name="servers_title">Servidores</string>
+    <string name="servers_none">Nenhum servidor ainda. Escolha um encontrado nesta rede, ou adicione um pelo endereço.</string>
+    <string name="servers_current">%1$s (aberto)</string>
+    <string name="servers_checking">Verificando…</string>
+    <string name="servers_online">Online, sem login</string>
+    <string name="servers_online_user">Online, conectado como %1$s</string>
+    <string name="servers_no_answer">Sem resposta</string>
+    <string name="servers_not_streamiso">Não é um servidor StreamISO</string>
+    <string name="servers_edit">Editar</string>
+    <string name="servers_remove">Remover</string>
+    <string name="servers_remove_title">Remover %1$s?</string>
+    <string name="servers_remove_message">Este celular sai da conta nele e o esquece. A biblioteca continua no servidor.</string>
+    <string name="servers_found_title">Nesta rede</string>
+    <string name="servers_search_hint">Procure na rede para encontrar os servidores StreamISO nela.</string>
+    <string name="servers_searching">Procurando…</string>
+    <string name="servers_found_hint">Toque em um para adicioná-lo.</string>
+    <string name="servers_found_known">Os servidores encontrados já estão na lista.</string>
+    <string name="servers_found_none">Nenhum encontrado. Um servidor em outra rede (ou atrás do Tailscale) precisa ser adicionado pelo endereço.</string>
+    <string name="servers_add">Adicionar um servidor</string>
+    <string name="servers_search">Procurar na rede</string>
+
+    <string name="pip_play">Reproduzir</string>
+    <string name="pip_pause">Pausar</string>
+    <string name="pip_rewind">Voltar 10 segundos</string>
+    <string name="pip_forward">Avançar 10 segundos</string>
+</resources>

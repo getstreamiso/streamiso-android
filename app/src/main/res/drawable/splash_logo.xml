@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The StreamISO logo with its three waves, from the web interface's splash (web/index.html in the StreamISO
+    repository), in its coordinates. The group fits it in the middle of a 288dp splash icon, inside the 192dp circle
+    that Android 12 keeps visible: its farthest point (a wave's end) is 150 units from its center (167, 200), so
+    the scale is 0.6, which leaves it 90dp from the middle.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="0.6"
+        android:scaleY="0.6"
+        android:translateX="43.8"
+        android:translateY="24">
+
+        <path
+            android:fillColor="#0D0F1C"
+            android:pathData="M37.3,200a94.7,94.7 0 1,0 189.4,0a94.7,94.7 0 1,0 -189.4,0z"
+            android:strokeWidth="24.6">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#F0A020"
+                    android:endX="240"
+                    android:endY="310"
+                    android:startColor="#FFD166"
+                    android:startX="25"
+                    android:startY="90"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+
+        <path
+            android:pathData="M63.8,200a68.2,68.2 0 1,0 136.4,0a68.2,68.2 0 1,0 -136.4,0z"
+            android:strokeAlpha="0.10"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.3" />
+
+        <path
+            android:fillColor="#F7C24A"
+            android:pathData="M111.94,159.88 L111.94,240.12 L176.58,200 Z"
+            android:strokeColor="#F7C24A"
+            android:strokeLineJoin="round"
+            android:strokeWidth="13.4" />
+
+        <path
+            android:name="wave1"
+            android:pathData="M230.7,128.3 A122,122 0 0,1 230.7,271.7"
+            android:strokeColor="#F0B429"
+            android:strokeLineCap="round"
+            android:strokeWidth="13.4" />
+
+        <path
+            android:name="wave2"
+            android:pathData="M250.1,114.2 A146,146 0 0,1 250.1,285.8"
+            android:strokeColor="#F0B429"
+            android:strokeLineCap="round"
+            android:strokeWidth="13.4" />
+
+        <path
+            android:name="wave3"
+            android:pathData="M269.5,100.1 A170,170 0 0,1 269.5,299.9"
+            android:strokeColor="#F0B429"
+            android:strokeLineCap="round"
+            android:strokeWidth="13.4" />
+    </group>
+</vector>

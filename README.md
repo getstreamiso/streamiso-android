@@ -76,12 +76,16 @@ Tailscale IP in `SERVER_IP`.
 
 ## How it behaves
 
+The app's own screens (servers, errors) speak Portuguese on a phone set to Portuguese, and English otherwise. The
+pages come from the server, in the language set there or the phone's.
+
 | Where | Screen | Back button |
 |---|---|---|
 | Catalog | Follows the phone's rotation setting | Leaves the app |
 | Playing a DVD | Immersive full screen, locked in landscape, stays on; a tap shows the controls; picture-in-picture when you go home | Stops the disc and returns to the catalog |
 | Playing an audio CD | Locked in portrait, stays on | Stops the disc and returns to the catalog |
-| Connecting | "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most, 8 s with a second address) | Leaves the app |
+| Starting | The StreamISO logo, its waves moving (the system's splash screen on Android 12 and newer) | Leaves the app |
+| Connecting | The logo, and "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most, 8 s with a second address) | Leaves the app |
 | Server unreachable | Error with **Try again** and **Switch server**, after 5 s at most (20 s if a page hangs) | Leaves the app |
 
 In immersive mode the system bars are hidden: swipe from the edge of the screen to bring them back, and swipe again
@@ -150,9 +154,12 @@ the controls, picture-in-picture) is checked by hand.
 
 The Build workflow compiles the debug APK and passes the unit tests on GitHub Actions.
 
-The unit tests cover only the address parsing, the rules for what may be loaded
-([`ServerAddressTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerAddressTest.kt)) and which saved address
-is tried ([`ServerListTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerListTest.kt)).
+The unit tests cover the address parsing, the rules for what may be loaded
+([`ServerAddressTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerAddressTest.kt)), which saved address
+is tried ([`ServerListTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerListTest.kt)), the saved servers
+([`ServerBookTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerBookTest.kt)), the answers to the
+network search ([`DiscoveryTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/DiscoveryTest.kt)) and
+`GET /api/info` ([`ServerInfoTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerInfoTest.kt)).
 
 ## Building
 
