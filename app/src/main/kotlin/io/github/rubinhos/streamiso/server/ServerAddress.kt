@@ -38,11 +38,16 @@ data class ServerAddress(val scheme: String, val host: String, val port: Int) {
         }
     }
 
+    /**
+     * What a page of the server is. The library's tabs (`/`, `/favorites`, `/library/<name>`) are the catalog;
+     * its other pages (a disc's, a genre's, a person's) are steps in the history, which Back closes.
+     */
     fun routeOf(url: String): Route {
         if (!allowsNavigation(url)) return Route.OTHER
-        return when (parseUri(url)?.path.orEmpty().trimEnd('/')) {
-            "" -> Route.CATALOG
-            "/player" -> Route.PLAYER
+        val path = parseUri(url)?.path.orEmpty().trimEnd('/')
+        return when {
+            path == "" || path == "/favorites" || path.startsWith("/library/") -> Route.CATALOG
+            path == "/player" -> Route.PLAYER
             else -> Route.OTHER
         }
     }
