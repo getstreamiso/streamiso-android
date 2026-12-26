@@ -82,4 +82,13 @@ class ServerAddressTest {
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8081/player"))
         assertEquals(Route.OTHER, server.routeOf("https://example.com/"))
     }
+
+    @Test
+    fun readsThePlayersSession() {
+        assertEquals("2", server.sessionOf("http://192.168.0.10:8080/player?session=2"))
+        assertEquals("3", server.sessionOf("http://192.168.0.10:8080/player?x=1&session=3"))
+        assertEquals("1", server.sessionOf("http://192.168.0.10:8080/player"))
+        assertEquals("1", server.sessionOf("http://192.168.0.10:8080/player?session="))
+        assertEquals("1", server.sessionOf("http://192.168.0.10:8080/player?session=..%2F"))
+    }
 }

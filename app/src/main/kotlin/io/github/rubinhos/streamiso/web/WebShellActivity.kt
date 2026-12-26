@@ -197,6 +197,7 @@ class WebShellActivity : Activity() {
 
     private fun onUrlChanged(url: String) {
         val newRoute = address.routeOf(url)
+        if (newRoute == Route.PLAYER) client.session = address.sessionOf(url)
         if (newRoute == route) return
         route = newRoute
         playerGeneration++
@@ -308,7 +309,8 @@ class WebShellActivity : Activity() {
           var body = document.body;
           if (!hit || hit.id !== "player" || !handle || !body.classList.contains("started")) return;
           var open = body.classList.contains("ui-open");
-          fetch("${StreamIsoClient.SESSION}/status").then(function (r) { return r.json(); }).then(function (st) {
+          var session = new URLSearchParams(location.search).get("session") || "1";
+          fetch("/api/sessions/" + encodeURIComponent(session) + "/status").then(function (r) { return r.json(); }).then(function (st) {
             if (!st || st.title === 0) return;
             if (body.classList.contains("ui-open") === open) handle.click();
           }).catch(function () {});

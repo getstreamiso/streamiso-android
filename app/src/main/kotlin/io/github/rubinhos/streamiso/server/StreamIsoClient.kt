@@ -72,9 +72,15 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
         false
     }
 
+    /** The player session the calls below drive: the one the player page plays (see ServerAddress.sessionOf). */
+    @Volatile
+    var session: String = "1"
+
+    private val sessionPath get() = "/api/sessions/$session"
+
     /** The kind of the disc that is open now, or null if nothing is open or the server did not answer. */
     fun currentDiscKind(): DiscKind? = try {
-        val (status, body) = request("GET", SESSION)
+        val (status, body) = request("GET", sessionPath)
         val player = JSONObject(body).optJSONObject("player")
         when {
             status != HttpURLConnection.HTTP_OK || player == null || player.isNull("id") -> null
@@ -90,7 +96,7 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
 
     /** Whether the disc plays and where it is, or null if nothing is open or the server did not answer. */
     fun playbackState(): PlaybackState? = try {
-        val (status, body) = request("GET", "$SESSION/status")
+        val (status, body) = request("GET", "$sessionPath/status")
         val player = JSONObject(body)
         if (status != HttpURLConnection.HTTP_OK || player.optString("state") == "idle") {
             null
@@ -111,7 +117,7 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
     fun command(action: String, value: Int? = null): Boolean = try {
         val body = JSONObject().put("action", action)
         if (value != null) body.put("value", value)
-        request("POST", "$SESSION/command", body = body.toString()).first == HttpURLConnection.HTTP_OK
+        request("POST", "$sessionPath/command", body = body.toString()).first == HttpURLConnection.HTTP_OK
     } catch (_: IOException) {
         false
     }
@@ -126,7 +132,7 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
 
     /** Closes VLC on the server. Returns false if the server did not confirm it. */
     fun stop(): Boolean = try {
-        request("POST", "$SESSION/stop", body = "{}").first == HttpURLConnection.HTTP_OK
+        request("POST", "$sessionPath/stop", body = "{}").first == HttpURLConnection.HTTP_OK
     } catch (_: IOException) {
         false
     }
@@ -162,9 +168,6 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
     }
 
     companion object {
-        /** The session every page and app of a user shares (StreamISO's docs/API.md, "Sessions"). */
-        const val SESSION = "/api/sessions/main"
-
         /** Whether [address] answers as StreamISO, and what it says it is. Blocks, so call it off the main thread. */
         fun reach(address: ServerAddress, cookie: (String) -> String? = { null }): Reached {
             val (info, health) = StreamIsoClient(address, cookie).info(TIMEOUT_MILLIS)
