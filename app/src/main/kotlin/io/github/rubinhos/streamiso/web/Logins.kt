@@ -4,8 +4,8 @@ import android.webkit.CookieManager
 import io.github.rubinhos.streamiso.server.ServerAddress
 
 /**
- * A server's login is the session cookie its login page left in the WebView, kept per address: each server (and
- * each of its addresses) has its own.
+ * A server's login is the session cookie its login page left in the WebView, kept per address: each server has its
+ * own.
  */
 object Logins {
 

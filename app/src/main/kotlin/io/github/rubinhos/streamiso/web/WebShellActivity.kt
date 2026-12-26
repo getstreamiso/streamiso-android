@@ -51,7 +51,6 @@ import io.github.rubinhos.streamiso.server.Health
 import io.github.rubinhos.streamiso.server.Route
 import io.github.rubinhos.streamiso.server.SavedServer
 import io.github.rubinhos.streamiso.server.ServerAddress
-import io.github.rubinhos.streamiso.server.ServerList
 import io.github.rubinhos.streamiso.server.ServerStore
 import io.github.rubinhos.streamiso.server.StreamIsoClient
 import io.github.rubinhos.streamiso.setup.ServersActivity
@@ -70,11 +69,8 @@ class WebShellActivity : Activity() {
     private val background: ExecutorService = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    // The server the app shows (the last one opened), and its addresses.
+    // The server the app shows (the last one opened), and its address: pages come only from it.
     private lateinit var server: SavedServer
-    private lateinit var servers: ServerList
-
-    // The saved address that answered last: pages come only from it.
     private lateinit var address: ServerAddress
     private lateinit var client: StreamIsoClient
     private lateinit var root: ViewGroup
@@ -117,8 +113,7 @@ class WebShellActivity : Activity() {
             return
         }
         server = saved
-        servers = saved.addresses
-        address = servers.candidates.first()
+        address = saved.address
         client = clientFor(address)
 
         setContentView(R.layout.activity_web_shell)
@@ -482,22 +477,20 @@ class WebShellActivity : Activity() {
     /**
      * Opens a page of the server (the path of [url]), first asking GET /api/info with a short timeout. Without
      * that, a server that is off (rather than refusing the connection) leaves the WebView waiting on a black
-     * screen for a minute or more before it reports anything. With two saved addresses, the page comes from
-     * the first one that answers (see [ServerList.candidates]).
+     * screen for a minute or more before it reports anything.
      */
     private fun openPage(url: String) {
         val generation = ++loadGeneration
         val path = pathOf(url)
         mainHandler.removeCallbacks(loadTimeout)
         errorPanel.visibility = View.GONE
-        loadingText.text = getString(R.string.shell_loading, servers.candidates.joinToString(" / ") { it.display })
+        loadingText.text = getString(R.string.shell_loading, address.display)
         loadingPanel.visibility = View.VISIBLE
-        val list = servers
+        val at = address
         background.execute {
-            val (reached, health, info) = StreamIsoClient.reach(list)
+            val (reached, health, info) = StreamIsoClient.reach(at)
             runOnUiThread {
                 if (isDestroyed || generation != loadGeneration) return@runOnUiThread
-                useAddress(reached)
                 // The server's name may have changed in its settings.
                 if (info != null && info.id == server.id && info.name != server.name) rename(info.name)
                 val target = reached.url(path)
@@ -512,12 +505,6 @@ class WebShellActivity : Activity() {
                 }
             }
         }
-    }
-
-    private fun useAddress(reached: ServerAddress) {
-        if (reached == address) return
-        address = reached
-        client = clientFor(reached)
     }
 
     // The app's own calls carry the login the server's pages left in the WebView.
@@ -565,23 +552,13 @@ class WebShellActivity : Activity() {
         startActivity(Intent(this, ServersActivity::class.java))
     }
 
-    // With a second address, the dialog also switches to the other one, and keeps using it until the address
-    // screen sets Automatic again.
     private fun showServerDialog() {
-        val dialog = AlertDialog.Builder(this)
+        AlertDialog.Builder(this)
             .setTitle(server.name)
             .setMessage(getString(R.string.server_dialog_message, address.display))
             .setPositiveButton(R.string.change_address) { _, _ -> openServers() }
             .setNegativeButton(android.R.string.cancel, null)
-        servers.other(address)?.let { other ->
-            dialog.setNeutralButton(getString(R.string.use_address, other.display)) { _, _ ->
-                servers = servers.choosing(other)
-                server = server.copy(addresses = servers)
-                ServerStore(this).update { it.save(server) }
-                openPage(other.url("/"))
-            }
-        }
-        dialog.show()
+            .show()
     }
 
     // ------------------------------------------------------------------ WebView

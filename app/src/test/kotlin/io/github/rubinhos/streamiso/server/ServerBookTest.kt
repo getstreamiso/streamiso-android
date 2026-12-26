@@ -7,11 +7,10 @@ import org.junit.Test
 class ServerBookTest {
 
     private val home = ServerAddress("http", "192.168.1.4", 8080)
-    private val away = ServerAddress("http", "100.91.189.120", 8080)
     private val other = ServerAddress("http", "192.168.1.9", 8080)
 
-    private val a = SavedServer("a", "Living room", ServerList(home, away))
-    private val b = SavedServer("b", "Office", ServerList(other))
+    private val a = SavedServer("a", "Living room", home)
+    private val b = SavedServer("b", "Office", other)
 
     @Test
     fun addsInOrderAndReplacesByID() {
@@ -40,16 +39,16 @@ class ServerBookTest {
     }
 
     @Test
-    fun findsAServerByEitherAddress() {
+    fun findsAServerByItsAddress() {
         val book = ServerBook().save(a).save(b)
-        assertEquals("a", book.at(away)?.id)
+        assertEquals("a", book.at(home)?.id)
         assertEquals("b", book.at(other)?.id)
         assertNull(book.at(ServerAddress("http", "10.0.0.1", 8080)))
     }
 
     @Test
     fun survivesItsJSON() {
-        val book = ServerBook().save(a.copy(addresses = ServerList(home, away, ServerChoice.SECOND))).save(b).use("b")
+        val book = ServerBook().save(a).save(b).use("b")
         assertEquals(book, ServerBook.parse(book.toJson()))
     }
 
@@ -57,6 +56,6 @@ class ServerBookTest {
     fun anythingElseIsAnEmptyBook() {
         assertEquals(ServerBook(), ServerBook.parse(null))
         assertEquals(ServerBook(), ServerBook.parse("not json"))
-        assertEquals(ServerBook(), ServerBook.parse("""{"servers": [{"id": "x", "first": "not an address/x"}]}"""))
+        assertEquals(ServerBook(), ServerBook.parse("""{"servers": [{"id": "x", "address": "not an address/x"}]}"""))
     }
 }

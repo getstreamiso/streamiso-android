@@ -165,24 +165,15 @@ class StreamIsoClient(private val address: ServerAddress, private val cookie: (S
         /** The session every page and app of a user shares (StreamISO's docs/API.md, "Sessions"). */
         const val SESSION = "/api/sessions/main"
 
-        /**
-         * The first of the addresses to try that answers as StreamISO, with [Health.OK]. If none does, the last one
-         * tried and what was wrong with it. Blocks, so call it off the main thread.
-         */
-        fun reach(servers: ServerList, cookie: (String) -> String? = { null }): Reached {
-            val list = servers.candidates
-            var result = Reached(list.last(), Health.UNREACHABLE, null)
-            for ((i, address) in list.withIndex()) {
-                val (info, health) = StreamIsoClient(address, cookie).info(if (i < list.lastIndex) PROBE_MILLIS else TIMEOUT_MILLIS)
-                result = Reached(address, health, info)
-                if (health == Health.OK) break
-            }
-            return result
+        /** Whether [address] answers as StreamISO, and what it says it is. Blocks, so call it off the main thread. */
+        fun reach(address: ServerAddress, cookie: (String) -> String? = { null }): Reached {
+            val (info, health) = StreamIsoClient(address, cookie).info(TIMEOUT_MILLIS)
+            return Reached(address, health, info)
         }
 
         const val TIMEOUT_MILLIS = 5000
 
-        /** Enough for a server that is on; short enough not to keep the viewer waiting before the second address. */
+        /** Enough for a server that is on; short enough for a glance, such as who is logged in. */
         const val PROBE_MILLIS = 3000
     }
 }

@@ -5,10 +5,10 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /**
- * A server the app knows: the [id] it gives in GET /api/info (the same at all its addresses), the [name] it goes by,
- * and its addresses. Its login is the WebView's cookie for those addresses.
+ * A server the app knows: the [id] it gives in GET /api/info, the [name] it goes by, and its [address]. Its login is
+ * the WebView's cookie for that address.
  */
-data class SavedServer(val id: String, val name: String, val addresses: ServerList)
+data class SavedServer(val id: String, val name: String, val address: ServerAddress)
 
 /** The servers the app knows, in the order they were added, and the one it opens. Plain Kotlin, for the tests. */
 data class ServerBook(val servers: List<SavedServer> = emptyList(), val currentId: String? = null) {
@@ -35,9 +35,8 @@ data class ServerBook(val servers: List<SavedServer> = emptyList(), val currentI
 
     fun use(id: String?): ServerBook = copy(currentId = id?.takeIf { find(it) != null })
 
-    /** A server already saved at [address], by either of its addresses. */
-    fun at(address: ServerAddress): SavedServer? =
-        servers.firstOrNull { it.addresses.first == address || it.addresses.second == address }
+    /** A server already saved at [address]. */
+    fun at(address: ServerAddress): SavedServer? = servers.firstOrNull { it.address == address }
 
     fun toJson(): String {
         val list = JSONArray()
@@ -46,9 +45,7 @@ data class ServerBook(val servers: List<SavedServer> = emptyList(), val currentI
                 JSONObject()
                     .put("id", s.id)
                     .put("name", s.name)
-                    .put("first", s.addresses.first.baseUrl)
-                    .put("second", s.addresses.second?.baseUrl ?: "")
-                    .put("choice", s.addresses.choice.name),
+                    .put("address", s.address.baseUrl),
             )
         }
         return JSONObject().put("servers", list).put("current", currentId ?: "").toString()
@@ -63,13 +60,9 @@ data class ServerBook(val servers: List<SavedServer> = emptyList(), val currentI
                 val list = root.optJSONArray("servers") ?: JSONArray()
                 val servers = (0 until list.length()).mapNotNull { i ->
                     val o = list.optJSONObject(i) ?: return@mapNotNull null
-                    val first = ServerAddress.parse(o.optString("first")) ?: return@mapNotNull null
+                    val address = ServerAddress.parse(o.optString("address")) ?: return@mapNotNull null
                     val id = o.optString("id").ifBlank { return@mapNotNull null }
-                    SavedServer(
-                        id,
-                        o.optString("name"),
-                        ServerList(first, ServerAddress.parse(o.optString("second")), ServerChoice.parse(o.optString("choice"))),
-                    )
+                    SavedServer(id, o.optString("name"), address)
                 }
                 ServerBook(servers, root.optString("current").ifBlank { null }).let { it.use(it.currentId) }
             } catch (_: JSONException) {

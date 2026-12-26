@@ -44,18 +44,13 @@ server lets Jellyfin accounts in). The app keeps the login; the server lists the
 where you can log it out. The app's own calls (stopping a disc with Back, the picture-in-picture buttons) carry the
 same login. It needs a StreamISO server with accounts.
 
-A server can have a **second address**, such as its Tailscale address, and you choose which one to use: **Automatic**
-tries the first address and, if it does not answer within 3 seconds, the second one; or always the first, or always
-the second. The app knows a server by the id it gives, so two addresses of one server stay one server, each logged in
-on its own.
+A server has one address. The app knows a server by the id it gives, so typing another address for a server already
+in the list changes that one.
 
 The app opens the last server by itself the next time. **Server** at the top of the catalog (or **Switch server** after
 a long press on an empty part of the catalog, or on the error screen) goes back to **Servers**, which lists each
-server with whether it answers and who is logged in there: tap one to open it, **Edit** to change its addresses, or
+server with whether it answers and who is logged in there: tap one to open it, **Edit** to change its address, or
 **Remove** to log this phone out of it and forget it.
-
-With two addresses, **long-press the catalog** to switch to the other one: the dialog has a **Use <address>** button.
-The app then keeps using that address until you choose Automatic again in the server's **Edit**.
 
 ## Using it away from home (Tailscale)
 
@@ -66,13 +61,10 @@ VPN between your own devices, instead:
    [StreamISO README](https://github.com/getstreamiso/streamiso#watching-from-another-network-tailscale) describes: Tailscale
    on the server, and its Tailscale IP added to `SERVER_IP`.
 2. Install Tailscale on the phone from the Play Store and sign in with the same account.
-3. In the server's **Edit**, keep the home address (`192.168.0.10:8080`) as the first one, type the server's Tailscale address
-   (`100.101.102.103:8080`) as the second one, and leave **Automatic** on.
+3. In the server's **Edit**, type the server's Tailscale address (`100.101.102.103:8080`) as its address.
 
-At home the app uses the home address. Away, with Tailscale on, the home address does not answer, so the app moves to
-the Tailscale one within 3 seconds. To skip that wait while away, long-press the catalog and choose the Tailscale
-address, then switch back the same way at home. If the video does not start away from home, the server is missing its
-Tailscale IP in `SERVER_IP`.
+With Tailscale on, that address answers at home and away, so the app needs no other. If the video does not start away
+from home, the server is missing its Tailscale IP in `SERVER_IP`.
 
 ## How it behaves
 
@@ -85,7 +77,7 @@ pages come from the server, in the language set there or the phone's.
 | Playing a DVD | Immersive full screen, locked in landscape, stays on; a tap shows the controls; picture-in-picture when you go home | Stops the disc and returns to the catalog |
 | Playing an audio CD | Locked in portrait, stays on | Stops the disc and returns to the catalog |
 | Starting | The StreamISO logo, its waves moving (the system's splash screen on Android 12 and newer) | Leaves the app |
-| Connecting | The logo, and "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most, 8 s with a second address) | Leaves the app |
+| Connecting | The logo, and "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most) | Leaves the app |
 | Server unreachable | Error with **Try again** and **Switch server**, after 5 s at most (20 s if a page hangs) | Leaves the app |
 
 In immersive mode the system bars are hidden: swipe from the edge of the screen to bring them back, and swipe again
@@ -137,7 +129,7 @@ internet.**
 
 **"Cannot reach the server".** Check that the server is running and the address is right, and that the phone is on the
 same network and not on a guest Wi-Fi with client isolation. Away from home, check that Tailscale is on, on the phone
-and on the server, and that the second address is the server's Tailscale address.
+and on the server, and that the server's address is its Tailscale address.
 
 **The catalog opens, but the player has no video.** WebRTC is not getting through. Check `SERVER_IP` and UDP ports
 52000-52100 on the server: see Troubleshooting in the
@@ -155,8 +147,7 @@ the controls, picture-in-picture) is checked by hand.
 The Build workflow compiles the debug APK and passes the unit tests on GitHub Actions.
 
 The unit tests cover the address parsing, the rules for what may be loaded
-([`ServerAddressTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerAddressTest.kt)), which saved address
-is tried ([`ServerListTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerListTest.kt)), the saved servers
+([`ServerAddressTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerAddressTest.kt)), the saved servers
 ([`ServerBookTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerBookTest.kt)), the answers to the
 network search ([`DiscoveryTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/DiscoveryTest.kt)) and
 `GET /api/info` ([`ServerInfoTest`](app/src/test/kotlin/io/github/rubinhos/streamiso/server/ServerInfoTest.kt)).
@@ -251,8 +242,8 @@ tag. A tag you pushed by hand stays in place even if its release failed, so push
 
 ```
 app/src/main/kotlin/io/github/rubinhos/streamiso/
-├── server/   address and URL rules, HTTP calls, saved addresses (no WebView code)
-├── setup/    the screen that asks for the server addresses
+├── server/   address and URL rules, HTTP calls, saved servers (no WebView code)
+├── setup/    the servers screen, and the form that asks for a server's address
 └── web/      the WebView shell: orientation, immersive mode, Back button, tap for controls, picture-in-picture, errors
 ```
 
