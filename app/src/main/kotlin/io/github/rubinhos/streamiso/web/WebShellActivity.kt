@@ -256,10 +256,25 @@ class WebShellActivity : Activity() {
     private fun handleBack() {
         when {
             errorPanel.visibility == View.VISIBLE || loadingPanel.visibility == View.VISIBLE -> finish()
-            route == Route.PLAYER -> stopAndReturnToCatalog()
+            route == Route.PLAYER -> leavePlayerPage()
             route == Route.CATALOG -> finish()
             webView.canGoBack() -> webView.goBack()
             else -> finish()
+        }
+    }
+
+    /**
+     * Back on the player page presses the page's own back button, which knows who opened the disc: it stops the
+     * disc this phone opened, and leaves one joined through an invitation playing for the others. A page without
+     * that button (it did not load) falls back to stopping the disc.
+     */
+    private fun leavePlayerPage() {
+        if (stopping) return
+        stopping = true
+        webView.evaluateJavascript(PAGE_BACK_SCRIPT) { result ->
+            if (isDestroyed || result == "true") return@evaluateJavascript
+            stopping = false
+            stopAndReturnToCatalog()
         }
     }
 
@@ -660,6 +675,10 @@ class WebShellActivity : Activity() {
         const val PAGE_TIMEOUT_SECONDS = 20
 
         const val SKIP_SECONDS = 10
+
+        // Presses the player page's back button (streamiso-web's Player.tsx, #back); true when the page has one.
+        const val PAGE_BACK_SCRIPT =
+            "(function(){var b=document.getElementById('back');if(!b)return false;b.click();return true})()"
 
         // The width the page is laid out at in picture-in-picture: wider than the usual phone layouts' limits.
         const val PIP_LAYOUT_WIDTH_DP = 1024
