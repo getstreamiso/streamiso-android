@@ -74,8 +74,8 @@ pages come from the server, in the language set there or the phone's.
 | Where | Screen | Back button |
 |---|---|---|
 | Catalog | Follows the phone's rotation setting | Leaves the app |
-| Playing a DVD | Immersive full screen, locked in landscape, stays on; a tap shows the controls; picture-in-picture when you go home | Stops the disc and returns to the catalog |
-| Playing an audio CD | Locked in portrait, stays on | Stops the disc and returns to the catalog |
+| Playing a DVD | Immersive full screen, locked in landscape, stays on; a tap shows the controls; picture-in-picture when you go home | Stops the disc and returns to the catalog; a disc joined through an invitation keeps playing for the others |
+| Playing an audio CD | Locked in portrait, stays on | Stops the disc and returns to the catalog; a disc joined through an invitation keeps playing for the others |
 | Phone remote (a disc playing on a TV or elsewhere) | Follows the phone's rotation setting | Back to the page before; the disc keeps playing |
 | Starting | The StreamISO logo, its waves moving (the system's splash screen on Android 12 and newer) | Leaves the app |
 | Connecting | The logo, and "Connecting to ..." with a spinner, while the app checks `GET /api/info` (5 s at most) | Leaves the app |
