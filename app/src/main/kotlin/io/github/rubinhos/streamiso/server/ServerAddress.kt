@@ -52,6 +52,16 @@ data class ServerAddress(val scheme: String, val host: String, val port: Int) {
         }
     }
 
+    /**
+     * The player session the player page at [url] plays: its `session` (/player?session=2, as the server's
+     * POST /api/play/<disc> names it), else the first one.
+     */
+    fun sessionOf(url: String): String =
+        parseUri(url)?.rawQuery.orEmpty().split('&')
+            .map { it.substringBefore('=') to it.substringAfter('=', "") }
+            .firstOrNull { it.first == "session" && it.second.isNotEmpty() && it.second.all(Char::isLetterOrDigit) }
+            ?.second ?: "1"
+
     private fun isSameHost(uri: URI) = uri.host.equals(host, ignoreCase = true)
 
     private fun effectivePort(uri: URI) = when {
