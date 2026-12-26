@@ -78,6 +78,8 @@ class ServerAddressTest {
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/library"))
         assertEquals(Route.PLAYER, server.routeOf("http://192.168.0.10:8080/player"))
         assertEquals(Route.PLAYER, server.routeOf("http://192.168.0.10:8080/player/"))
+        assertEquals(Route.PLAYER, server.routeOf("http://192.168.0.10:8080/player?session=2"))
+        assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/player?session=2&remote=1"))
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/players"))
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8081/player"))
         assertEquals(Route.OTHER, server.routeOf("https://example.com/"))

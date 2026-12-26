@@ -40,14 +40,18 @@ data class ServerAddress(val scheme: String, val host: String, val port: Int) {
 
     /**
      * What a page of the server is. The library's tabs (`/`, `/favorites`, `/library/<name>`) are the catalog;
-     * its other pages (a disc's, a genre's, a person's) are steps in the history, which Back closes.
+     * its other pages (a disc's, a genre's, a person's) are steps in the history, which Back closes. So is the
+     * phone remote (`/player?session=2&remote=1`): it drives a disc playing elsewhere, which leaving it must not stop,
+     * and it has no picture to turn the phone for.
      */
     fun routeOf(url: String): Route {
         if (!allowsNavigation(url)) return Route.OTHER
-        val path = parseUri(url)?.path.orEmpty().trimEnd('/')
+        val uri = parseUri(url)
+        val path = uri?.path.orEmpty().trimEnd('/')
+        val remote = uri?.rawQuery.orEmpty().split('&').contains("remote=1")
         return when {
             path == "" || path == "/favorites" || path.startsWith("/library/") -> Route.CATALOG
-            path == "/player" -> Route.PLAYER
+            path == "/player" && !remote -> Route.PLAYER
             else -> Route.OTHER
         }
     }
