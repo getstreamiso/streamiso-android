@@ -15,7 +15,6 @@ import io.github.rubinhos.streamiso.server.Discovery
 import io.github.rubinhos.streamiso.server.FoundServer
 import io.github.rubinhos.streamiso.server.Health
 import io.github.rubinhos.streamiso.server.SavedServer
-import io.github.rubinhos.streamiso.server.ServerList
 import io.github.rubinhos.streamiso.server.ServerStore
 import io.github.rubinhos.streamiso.server.StreamIsoClient
 import io.github.rubinhos.streamiso.web.Logins
@@ -27,7 +26,7 @@ import java.util.concurrent.Executors
 
 /**
  * The servers the app knows, each with whether it answers and who is logged in there, and the StreamISO servers
- * found on the phone's network. Tap one to open it; Edit changes its addresses, Remove forgets it and logs out.
+ * found on the phone's network. Tap one to open it; Edit changes its address, Remove forgets it and logs out.
  * The first time, with no server yet, it searches the network by itself.
  */
 class ServersActivity : Activity() {
@@ -85,7 +84,7 @@ class ServersActivity : Activity() {
             val current = server.id == book.currentId
             row.findViewById<TextView>(R.id.server_name).text =
                 if (current) getString(R.string.servers_current, server.name) else server.name
-            row.findViewById<TextView>(R.id.server_address).text = addressesOf(server)
+            row.findViewById<TextView>(R.id.server_address).text = server.address.display
             val status = row.findViewById<TextView>(R.id.server_status)
             status.text = getString(R.string.servers_checking)
             row.setOnClickListener { open(server) }
@@ -93,7 +92,7 @@ class ServersActivity : Activity() {
             row.findViewById<View>(R.id.remove_button).setOnClickListener { confirmRemove(server) }
             knownList.addView(row)
             background.execute {
-                val reached = StreamIsoClient.reach(server.addresses)
+                val reached = StreamIsoClient.reach(server.address)
                 val user = if (reached.health == Health.OK) {
                     StreamIsoClient(reached.address, Logins::cookie).user(StreamIsoClient.PROBE_MILLIS)
                 } else {
@@ -112,9 +111,6 @@ class ServersActivity : Activity() {
         Health.NOT_STREAMISO -> getString(R.string.servers_not_streamiso)
         Health.UNREACHABLE -> getString(R.string.servers_no_answer)
     }
-
-    private fun addressesOf(server: SavedServer): String =
-        listOfNotNull(server.addresses.first, server.addresses.second).joinToString(" / ") { it.display }
 
     private fun open(server: SavedServer) {
         store.update { it.use(server.id) }
@@ -144,11 +140,10 @@ class ServersActivity : Activity() {
     private fun remove(server: SavedServer) {
         store.update { it.remove(server.id) }
         render()
-        val addresses = listOfNotNull(server.addresses.first, server.addresses.second)
         background.execute {
-            val reached = StreamIsoClient.reach(server.addresses)
-            if (reached.health == Health.OK) StreamIsoClient(reached.address, Logins::cookie).logout(StreamIsoClient.PROBE_MILLIS)
-            runOnUiThread { addresses.forEach(Logins::forget) }
+            val reached = StreamIsoClient.reach(server.address)
+            if (reached.health == Health.OK) StreamIsoClient(server.address, Logins::cookie).logout(StreamIsoClient.PROBE_MILLIS)
+            runOnUiThread { Logins.forget(server.address) }
         }
     }
 
@@ -195,7 +190,7 @@ class ServersActivity : Activity() {
     }
 
     private fun add(server: FoundServer) {
-        val saved = SavedServer(server.id, server.name, ServerList(server.address))
+        val saved = SavedServer(server.id, server.name, server.address)
         store.update { it.save(saved) }
         open(saved)
     }

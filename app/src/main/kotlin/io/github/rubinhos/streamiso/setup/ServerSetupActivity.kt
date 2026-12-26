@@ -8,15 +8,12 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
-import android.widget.RadioGroup
 import android.widget.TextView
 import io.github.rubinhos.streamiso.R
 import io.github.rubinhos.streamiso.server.Health
 import io.github.rubinhos.streamiso.server.Reached
 import io.github.rubinhos.streamiso.server.SavedServer
 import io.github.rubinhos.streamiso.server.ServerAddress
-import io.github.rubinhos.streamiso.server.ServerChoice
-import io.github.rubinhos.streamiso.server.ServerList
 import io.github.rubinhos.streamiso.server.ServerStore
 import io.github.rubinhos.streamiso.server.StreamIsoClient
 import io.github.rubinhos.streamiso.web.WebShellActivity
@@ -24,8 +21,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The form for a server: its address (and optionally a second one, such as its Tailscale address) and which to use.
- * It checks them with GET /api/info before saving, and saves the server under the id it gives. With
+ * The form for a server: its address. It checks it with GET /api/info before saving, and saves the server under the id it gives. With
  * [EXTRA_SERVER_ID] it changes that server; without, it adds one.
  */
 class ServerSetupActivity : Activity() {
@@ -33,8 +29,6 @@ class ServerSetupActivity : Activity() {
     private val background: ExecutorService = Executors.newSingleThreadExecutor()
 
     private lateinit var addressInput: EditText
-    private lateinit var secondInput: EditText
-    private lateinit var choiceGroup: RadioGroup
     private lateinit var errorText: TextView
     private lateinit var connectButton: Button
     private lateinit var progress: ProgressBar
@@ -47,8 +41,6 @@ class ServerSetupActivity : Activity() {
         setContentView(R.layout.activity_server_setup)
 
         addressInput = findViewById(R.id.address_input)
-        secondInput = findViewById(R.id.second_input)
-        choiceGroup = findViewById(R.id.choice_group)
         errorText = findViewById(R.id.error_text)
         connectButton = findViewById(R.id.connect_button)
         progress = findViewById(R.id.progress)
@@ -57,17 +49,7 @@ class ServerSetupActivity : Activity() {
         findViewById<TextView>(R.id.setup_title).text =
             editing?.let { getString(R.string.setup_edit_title, it.name) } ?: getString(R.string.setup_title)
         if (savedInstanceState == null) {
-            editing?.addresses?.let { saved ->
-                addressInput.setText(saved.first.display)
-                secondInput.setText(saved.second?.display.orEmpty())
-                choiceGroup.check(
-                    when (saved.choice) {
-                        ServerChoice.AUTO -> R.id.choice_auto
-                        ServerChoice.FIRST -> R.id.choice_first
-                        ServerChoice.SECOND -> R.id.choice_second
-                    },
-                )
-            }
+            editing?.let { addressInput.setText(it.address.display) }
         }
         connectButton.setOnClickListener { connect() }
         val go = TextView.OnEditorActionListener { _, actionId, _ ->
@@ -79,7 +61,6 @@ class ServerSetupActivity : Activity() {
             }
         }
         addressInput.setOnEditorActionListener(go)
-        secondInput.setOnEditorActionListener(go)
     }
 
     override fun onDestroy() {
@@ -88,41 +69,29 @@ class ServerSetupActivity : Activity() {
     }
 
     private fun connect() {
-        val first = ServerAddress.parse(addressInput.text.toString())
-        if (first == null) {
+        val address = ServerAddress.parse(addressInput.text.toString())
+        if (address == null) {
             showError(getString(R.string.setup_error_invalid))
             return
         }
-        val secondText = secondInput.text.toString().trim()
-        val second = if (secondText.isEmpty()) null else ServerAddress.parse(secondText)
-        if (secondText.isNotEmpty() && second == null) {
-            showError(getString(R.string.setup_error_second_invalid))
-            return
-        }
-        val choice = when (choiceGroup.checkedRadioButtonId) {
-            R.id.choice_first -> ServerChoice.FIRST
-            R.id.choice_second -> if (second != null) ServerChoice.SECOND else ServerChoice.AUTO
-            else -> ServerChoice.AUTO
-        }
-        val servers = ServerList(first, second, choice)
         setBusy(true)
         errorText.visibility = View.GONE
         background.execute {
-            val reached = StreamIsoClient.reach(servers)
+            val reached = StreamIsoClient.reach(address)
             runOnUiThread {
-                if (!isDestroyed) onChecked(servers, reached)
+                if (!isDestroyed) onChecked(reached)
             }
         }
     }
 
-    private fun onChecked(servers: ServerList, reached: Reached) {
+    private fun onChecked(reached: Reached) {
         setBusy(false)
         val info = reached.info
         when (reached.health) {
             Health.OK -> {
                 if (info == null) return
                 // Saved under the id it gives: an address of a server already in the list joins that one.
-                val server = SavedServer(info.id, info.name, servers)
+                val server = SavedServer(info.id, info.name, reached.address)
                 ServerStore(this).update { it.save(server, editing?.id).use(server.id) }
                 // Replaces everything: a shell that was open still points to the old address.
                 startActivity(
@@ -132,9 +101,7 @@ class ServerSetupActivity : Activity() {
                 finish()
             }
             Health.NOT_STREAMISO -> showError(getString(R.string.setup_error_not_streamiso, reached.address.display))
-            Health.UNREACHABLE -> showError(
-                getString(R.string.setup_error_unreachable, servers.candidates.joinToString(" / ") { it.display }),
-            )
+            Health.UNREACHABLE -> showError(getString(R.string.setup_error_unreachable, reached.address.display))
         }
     }
 
@@ -146,8 +113,6 @@ class ServerSetupActivity : Activity() {
     private fun setBusy(busy: Boolean) {
         connectButton.isEnabled = !busy
         addressInput.isEnabled = !busy
-        secondInput.isEnabled = !busy
-        choiceGroup.isEnabled = !busy
         progress.visibility = if (busy) View.VISIBLE else View.INVISIBLE
     }
 
