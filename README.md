@@ -114,6 +114,7 @@ internet.**
 
 ## Known limitations
 
+- **Links to other sites open in the phone's browser** (IMDb, Wikipedia, MusicBrainz): the app itself shows only your server.
 - **`NEKO_PUBLIC_URL` on another host does not work.** The app blocks every host other than the server's, so a video
   stream published on a different host is refused. A different port of the same host is fine.
 - **The web player cannot go fullscreen by itself in the app,** but DVDs are already full screen. With a current StreamISO

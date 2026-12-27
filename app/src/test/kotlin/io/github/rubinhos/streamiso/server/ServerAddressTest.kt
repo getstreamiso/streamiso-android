@@ -66,6 +66,18 @@ class ServerAddressTest {
     }
 
     @Test
+    fun onlyLinksToOtherSitesOpenInTheBrowser() {
+        assertTrue(server.opensInBrowser("https://en.wikipedia.org/wiki/Queen_(band)"))
+        assertTrue(server.opensInBrowser("https://musicbrainz.org/artist/0383dadf-2a4e-4d10-a46a-e9e041da8eb3"))
+        assertFalse(server.opensInBrowser("http://192.168.0.10:8080/disc/a101541fb350"))
+        assertFalse(server.opensInBrowser("http://192.168.0.10:8081/"))
+        assertFalse(server.opensInBrowser("file:///etc/hosts"))
+        assertFalse(server.opensInBrowser("intent://scan/#Intent;scheme=zxing;end"))
+        assertFalse(server.opensInBrowser("javascript:alert(1)"))
+        assertFalse(server.opensInBrowser("not a url"))
+    }
+
+    @Test
     fun recognizesTheRoutes() {
         assertEquals(Route.CATALOG, server.routeOf("http://192.168.0.10:8080"))
         assertEquals(Route.CATALOG, server.routeOf("http://192.168.0.10:8080/"))
@@ -75,6 +87,8 @@ class ServerAddressTest {
         assertEquals(Route.CATALOG, server.routeOf("http://192.168.0.10:8080/library/S%C3%A9ries"))
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/disc/a101541fb350"))
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/person/1158"))
+        assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/artist/Chit%C3%A3ozinho%20%26%20Xoror%C3%B3"))
+        assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/decade/1990s"))
         assertEquals(Route.OTHER, server.routeOf("http://192.168.0.10:8080/library"))
         assertEquals(Route.PLAYER, server.routeOf("http://192.168.0.10:8080/player"))
         assertEquals(Route.PLAYER, server.routeOf("http://192.168.0.10:8080/player/"))

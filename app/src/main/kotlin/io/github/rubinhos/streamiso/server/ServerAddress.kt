@@ -38,6 +38,13 @@ data class ServerAddress(val scheme: String, val host: String, val port: Int) {
         }
     }
 
+    /** A link of a page to another site (a person's IMDb, an artist's Wikipedia): never loaded here, but the browser may open it. */
+    fun opensInBrowser(url: String): Boolean {
+        val uri = parseUri(url) ?: return false
+        val web = uri.scheme.equals("http", ignoreCase = true) || uri.scheme.equals("https", ignoreCase = true)
+        return web && !uri.host.isNullOrEmpty() && !isSameHost(uri)
+    }
+
     /**
      * What a page of the server is. The library's tabs (`/`, `/favorites`, `/library/<name>`) are the catalog;
      * its other pages (a disc's, a genre's, a person's) are steps in the history, which Back closes. So is the
