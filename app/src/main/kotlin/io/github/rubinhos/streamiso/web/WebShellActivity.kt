@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -565,6 +566,14 @@ class WebShellActivity : Activity() {
         updatePictureInPicture()
     }
 
+    private fun openInBrowser(uri: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (_: ActivityNotFoundException) {
+            // no browser on this device: the link does nothing
+        }
+    }
+
     private fun openServers() {
         startActivity(Intent(this, ServersActivity::class.java))
     }
@@ -633,6 +642,8 @@ class WebShellActivity : Activity() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url.toString()
             val allowed = if (request.isForMainFrame) address.allowsNavigation(url) else address.allowsResource(url)
+            // Only a link the viewer tapped leaves the app: a page cannot open the browser by itself.
+            if (!allowed && request.isForMainFrame && request.hasGesture() && address.opensInBrowser(url)) openInBrowser(request.url)
             return !allowed
         }
 
