@@ -249,6 +249,7 @@ class WebShellActivity : Activity() {
     }
 
     // Only reached on Android 11 and 12. Newer versions use the callback registered above.
+    @SuppressLint("GestureBackNavigation") // the newer versions have their callback
     @Deprecated("Replaced by OnBackInvokedDispatcher on Android 13 and newer")
     override fun onBackPressed() {
         handleBack()
