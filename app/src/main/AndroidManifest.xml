@@ -4,6 +4,11 @@
     <!-- The app only receives video: no camera, microphone or storage permissions on purpose. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Only this app holds it: before Android 13, what keeps other apps from pressing the small window's buttons. -->
+    <permission
+        android:name="${applicationId}.permission.PIP_ACTIONS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.PIP_ACTIONS" />
 
     <application
         android:allowBackup="false"

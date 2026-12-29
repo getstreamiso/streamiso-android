@@ -25,10 +25,14 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Build the debug APK and run the unit tests
+      - name: Build the debug APK, run the unit tests and Android's lint
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug testDebugUnitTest
+          ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      - name: What lint found
+        if: failure()
+        run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/*.txt || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

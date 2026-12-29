@@ -249,6 +249,7 @@ class WebShellActivity : Activity() {
     }
 
     // Only reached on Android 11 and 12. Newer versions use the callback registered above.
+    @SuppressLint("GestureBackNavigation") // the newer versions have their callback
     @Deprecated("Replaced by OnBackInvokedDispatcher on Android 13 and newer")
     override fun onBackPressed() {
         handleBack()
@@ -356,6 +357,7 @@ class WebShellActivity : Activity() {
 
     private fun pipSupported() = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag") // before Android 13 the permission does it
     private fun setUpPictureInPicture() {
         if (!pipSupported()) return
         // The window's size in picture-in-picture is only final after the mode change, and changes when the viewer
@@ -374,7 +376,7 @@ class WebShellActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(pipReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
-            registerReceiver(pipReceiver, filter)
+            registerReceiver(pipReceiver, filter, "$packageName.permission.PIP_ACTIONS", null)
         }
         pipReceiverRegistered = true
     }
