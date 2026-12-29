@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">StreamISO</string>
+    <string name="app_name" translatable="false">StreamISO</string>
 
     <string name="setup_title">Add a server</string>
     <string name="setup_edit_title">Change %1$s</string>
