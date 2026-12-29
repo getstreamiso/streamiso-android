@@ -357,6 +357,7 @@ class WebShellActivity : Activity() {
 
     private fun pipSupported() = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag") // before Android 13 the permission does it
     private fun setUpPictureInPicture() {
         if (!pipSupported()) return
         // The window's size in picture-in-picture is only final after the mode change, and changes when the viewer
