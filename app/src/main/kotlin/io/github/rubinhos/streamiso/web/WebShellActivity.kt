@@ -374,7 +374,7 @@ class WebShellActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(pipReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
-            registerReceiver(pipReceiver, filter)
+            registerReceiver(pipReceiver, filter, "$packageName.permission.PIP_ACTIONS", null)
         }
         pipReceiverRegistered = true
     }
