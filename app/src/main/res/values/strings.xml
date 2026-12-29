@@ -5,7 +5,7 @@
     <string name="setup_title">Add a server</string>
     <string name="setup_edit_title">Change %1$s</string>
     <string name="setup_address_label">Server address</string>
-    <string name="setup_address_hint">192.168.0.10:8080</string>
+    <string name="setup_address_hint" translatable="false">192.168.0.10:8080</string>
     <string name="setup_address_note">If this phone reaches the server through Tailscale, use the server\'s Tailscale address, such as 100.101.102.103:8080: with Tailscale on, it answers at home and away.</string>
     <string name="setup_connect">Connect</string>
     <string name="setup_later_hint">Switch server, at the top of the catalog, goes back to the servers, where a server\'s address can be changed.</string>
