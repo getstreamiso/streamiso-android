@@ -16,7 +16,6 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Insets
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -162,14 +161,15 @@ class WebShellActivity : Activity() {
 
     private fun setUpWindow() {
         // The app draws behind the system bars on every Android version and keeps its content
-        // clear of them here. In immersive mode the bars are hidden, so there is nothing to avoid.
+        // clear of them here. In immersive mode the bars are hidden, and only the
+        // keyboard is left to avoid: the messages of watching together are written over the video.
         window.setDecorFitsSystemWindows(false)
         window.attributes = window.attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         root.setOnApplyWindowInsetsListener { view, insets ->
             val margins = if (immersive) {
-                Insets.NONE
+                insets.getInsets(WindowInsets.Type.ime())
             } else {
                 insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime(),
