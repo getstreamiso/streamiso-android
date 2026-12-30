@@ -217,28 +217,19 @@ Never commit the keystore or the passwords. `.gitignore` covers the usual keysto
 
 ## Releasing a version
 
-**Releases are automatic.** Every push to `master` that changes the app or its build (`app/`, `gradle/` and the Gradle
-files at the root) publishes the next patch version, for example `v0.1.2` after `v0.1.1`. Merging a pull request counts.
-There is no pause for testing, so test the debug APK from the pull request before merging. Changes to anything else, such
-as this README or the workflows, do not publish a release.
+Raise the number in `VERSION` with a pull request. Once it is merged, a draft with the changes appears in the repository's
+Releases, brought up to date at each merge. **Nothing is released until the draft is published,** so there is time to
+test the debug APK. [RELEASING.md](https://github.com/getstreamiso/.github/blob/master/RELEASING.md)
+has the whole of it.
 
-The [Release workflow](.github/workflows/release.yml) builds and signs the APK, checks the signature and creates a GitHub
-Release, and its tag, with `streamiso-<version>.apk` and its SHA-256 checksum attached.
+Publishing the draft makes the tag, and the [Release workflow](.github/workflows/release.yml) builds and signs the APK,
+checks the signature and attaches `streamiso-<version>.apk` and its SHA-256 checksum to the release, a few minutes later.
 
-**To choose the number yourself,** for a bigger change, push a tag named `v` plus three numbers. Automatic releases then
-continue from it:
-
-```
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-The version comes from the tag, not from a file: `versionName` is `0.2.0`, and `versionCode` is
+The version in the app comes from the tag: for `v0.2.0`, `versionName` is `0.2.0`, and `versionCode` is
 `major * 1000000 + minor * 1000 + patch` (`v1.2.3` gives `1002003`). Each new tag must be a higher version than the last,
 or Android will refuse the update. Minor and patch must stay below 1000.
 
-If a release fails, fix the problem and merge the fix: the next run uses the same number, because a failed run creates no
-tag. A tag you pushed by hand stays in place even if its release failed, so push a new tag with the next number.
+If the build fails, the release stays without an APK: fix the problem and release the next number. A tag is not moved.
 
 ## Project layout
 
