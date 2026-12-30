@@ -1,19 +1,12 @@
 name: Release
 
-# A release comes out by itself when a push to master changes the app or its build, with the next patch
-# number. Pushing a tag such as v0.2.0 by hand also releases, and sets where the numbering continues.
+# A version tag builds and signs the APK and attaches it to its release. The tag comes from publishing the release's draft
+# (release-draft.yml), or is pushed by hand.
 on:
   push:
-    branches: [master]
-    paths:
-      - "app/**"
-      - "gradle/**"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradle.properties"
     tags: ["v*"]
 
-# One at a time, so that two merges in a row cannot pick the same version.
+# One at a time.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -24,41 +17,19 @@ jobs:
   version:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          fetch-tags: true
-
-      - name: Choose the version
+      - name: The version of the tag
         id: version
         env:
-          REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
-          pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
-          if [ "$REF_TYPE" = tag ]; then
-            tag="$REF_NAME"
-            if ! printf '%s' "$tag" | grep -Eq "$pattern"; then
-              echo "::error::The tag must look like v1.2.3, got: $tag"
-              exit 1
-            fi
-          elif git tag --points-at HEAD | grep -Eq "$pattern"; then
-            echo "::notice::This commit already has a version tag, so there is nothing to release."
-            exit 0
-          else
-            latest="$(git tag -l 'v*' | grep -E "$pattern" | sort -V | tail -n 1 || true)"
-            if [ -z "$latest" ]; then
-              tag=v0.1.0
-            else
-              tag="${latest%.*}.$(( ${latest##*.} + 1 ))"
-            fi
+          tag="$REF_NAME"
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::The tag must look like v1.2.3, got: $tag"
+            exit 1
           fi
           echo "Releasing $tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -66,7 +37,6 @@ jobs:
 
   release:
     needs: version
-    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -125,12 +95,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "dist/streamiso-$APP_VERSION.apk"
           (cd dist && sha256sum "streamiso-$APP_VERSION.apk" > "streamiso-$APP_VERSION.apk.sha256")
 
-      # Creates the tag too, on an automatic release. A tag pushed by hand stays where it is.
-      - name: Create the GitHub Release
+      # The release is there when its draft was published; a tag pushed by hand has none yet.
+      - name: Attach the APK to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.version.outputs.tag }}
           APP_VERSION: ${{ needs.version.outputs.version }}
         run: |
-          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --generate-notes --title "StreamISO for Android $APP_VERSION"
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --generate-notes --title "StreamISO for Android $APP_VERSION"
+          gh release upload "$TAG" dist/* --clobber
